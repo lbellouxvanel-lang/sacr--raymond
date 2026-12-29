@@ -1,0 +1,8 @@
+
+# Sacré Raymond - Robots.txt
+# Référencement naturel et exploration
+
+User-agent: *
+Allow: /
+
+Sitemap: https://sacreraymond.site/sitemap.xml
