@@ -1,0 +1,11 @@
+SACRÉ RAYMOND — VERSION SEO
+
+1. Remplacer les fichiers du dépôt GitHub par le contenu de cette archive en conservant la structure.
+2. Vérifier que robots.txt est bien nommé avec un s final (ne pas publier robot.txt).
+3. Publier via GitHub Pages.
+4. Tester https://sacreraymond.site/robots.txt, /sitemap.xml, /artiste/, /albums/, /chansons/ et quelques URL de chansons.
+5. Dans Google Search Console, soumettre https://sacreraymond.site/sitemap.xml puis inspecter /artiste/ et quelques chansons et demander l’indexation.
+
+La page d’accueil d’origine et son JavaScript de lecteur/catalogue sont conservés ; seules les métadonnées SEO et un lien visible vers la page artiste ont été ajoutés. Les pages albums/chansons sont des pages HTML statiques autonomes générées depuis le catalogue CATALOGUE de index.html.
+
+Attention : les pages sont créées pour les 7 albums/EP et les 61 entrées du catalogue, y compris les titres bonus ou instrumentaux. Les liens audio sont repris tels qu’ils figurent dans le catalogue.

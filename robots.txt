@@ -1,7 +1,3 @@
-
-# Sacré Raymond - Robots.txt
-# Référencement naturel et exploration
-
 User-agent: *
 Allow: /
 
