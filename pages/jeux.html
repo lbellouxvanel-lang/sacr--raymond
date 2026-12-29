@@ -318,10 +318,10 @@
     .overlay-screen.open { display: flex; }
 
     .overlay-sprite {
-      width: 72px;
-      height: 72px;
+      width: min(260px, 55vw);
+      max-height: 220px;
       object-fit: contain;
-      filter: drop-shadow(0 0 14px rgba(242, 176, 30, 0.45));
+      filter: drop-shadow(0 0 18px rgba(242, 176, 30, 0.45));
     }
 
     .overlay-gameover-img {
@@ -401,7 +401,7 @@
       <div class="hero-head">
         <div>
           <h1>Arcade <span>Sacré Raymond</span></h1>
-          <p class="lead">Cinq jeux en boucle temps réel avec le sprite Flappy Raymond, les bruitages du Blind Test / Flappy et les morceaux du catalogue.</p>
+          <p class="lead">Nique ta mère.</p>
         </div>
       </div>
 
@@ -481,8 +481,8 @@
       const SPRITE_URL = 'https://i.postimg.cc/g2HcfRc6/image-removebg.png';
       const SPRITE_FALLBACK_URL = 'https://i.postimg.cc/8c7VcfVq/Sacre-EP-removebg.png';
       const GAMEOVER_IMG_URL = 'https://i.postimg.cc/L4jszrdC/Capture-d-ecran-2026-12-29-120849.png';
+      const SPRITE_SCALE = 5;
 
-      // Catalogue extrait de index_2.html (sources réelles, sans invention)
       const TRACK_CATALOG = [
         { id: 'SR-05-2', title: 'Lisa Pizza', album: 'Sacré - EP', cover: 'https://i.postimg.cc/rmtWwsKy/Sacre-EP.png', url: 'https://files.catbox.moe/ky6zr4.mp3' },
         { id: 'SR-01-1', title: "Sous le soleil de l'été", album: 'Le Topinambour', cover: 'https://i.postimg.cc/tTVP4JYJ/Topinambour.png', url: 'https://files.catbox.moe/d4ru5d.mp3' },
@@ -496,7 +496,6 @@
         { id: 'FLAPPY-LOOP', title: 'Thème Flappy Raymond', album: 'Arcade', cover: SPRITE_FALLBACK_URL, url: 'https://files.catbox.moe/ejjgzy.mp3' }
       ];
 
-      // Slots SFX issus du Blind Test et de Flappy Raymond dans index_2.html
       const SFX_MP3_SLOTS = {
         point: 'https://www.myinstants.com/media/sounds/partyfavorraspypart_ac01_3_5HTQ8CW.mp3',
         die: 'https://www.myinstants.com/media/sounds/fnaf-1-music-box.mp3',
@@ -541,7 +540,6 @@
       const jukeboxNextBtn = document.getElementById('jukebox-next-btn');
       const jukeboxVol = document.getElementById('jukebox-vol');
 
-      // --- PRÉCHARGEMENT SPRITES ---
       const raymondSprite = { img: new Image(), ready: false };
       raymondSprite.img.crossOrigin = 'anonymous';
       raymondSprite.img.onload = () => { raymondSprite.ready = true; };
@@ -554,7 +552,6 @@
 
       overlayGameoverImg.onerror = () => { overlayGameoverImg.classList.remove('visible'); };
 
-      // --- MOTEUR AUDIO (CATALOGUE + DUCKING + SFX SLOTS + WEB AUDIO) ---
       let audioCtx = null;
       let muted = localStorage.getItem(MUTE_KEY) === '1';
       let musicVolume = Number(localStorage.getItem(VOL_KEY) ?? 0.65);
@@ -754,7 +751,6 @@
         return next;
       }
 
-      // --- GAME FEEL ---
       const fx = {
         particles: [],
         shake: 0,
@@ -808,22 +804,22 @@
         }
       };
 
-      function drawRaymondSprite(c, x, y, size, angle = 0) {
+      function drawRaymondSprite(c, x, y, size, angle = 0, scale = SPRITE_SCALE) {
+        const drawSize = size * scale;
         if (raymondSprite.ready) {
           c.save();
           c.translate(x, y);
           c.rotate(angle);
-          c.drawImage(raymondSprite.img, -size / 2, -size / 2, size, size);
+          c.drawImage(raymondSprite.img, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
           c.restore();
         } else {
           c.fillStyle = '#F2B01E';
           c.beginPath();
-          c.arc(x, y, size / 2, 0, Math.PI * 2);
+          c.arc(x, y, drawSize / 2, 0, Math.PI * 2);
           c.fill();
         }
       }
 
-      // --- GESTIONNAIRE DE BOUCLE UNIQUE ---
       const keys = new Set();
       let activeGame = null;
       let rafId = null;
@@ -956,7 +952,7 @@
         return {
           id: 'snake',
           title: 'Snake de Cassette',
-          tag: 'Arcade · Sprite SR',
+          tag: 'Arcade · Sprite x5',
           desc: 'Bobines dorées = tempo plus rapide. Bobines rouges = larsen (commandes inversées). Câbles XLR mortels.',
           controls: 'Flèches / ZQSD ou pavé tactile',
           init() {
@@ -1043,7 +1039,7 @@
               const cy = oy + s.y * size + size / 2;
               if (i === 0) {
                 const ang = Math.atan2(dir.y, dir.x);
-                drawRaymondSprite(c, cx, cy, size + 6, ang);
+                drawRaymondSprite(c, cx, cy, size + 6, ang, SPRITE_SCALE);
               } else {
                 c.fillStyle = larsenTimer > 0 ? '#FF8FA3' : '#8CE0B5';
                 c.fillRect(ox + s.x * size + 2, oy + s.y * size + 2, size - 4, size - 4);
@@ -1066,11 +1062,29 @@
       // --- 2. BARATHYMPE SURVIVOR ---
       function createSurvivorGame() {
         let player, enemies, picks, wave, kills, hp, shootCd, waveTimer, spawnCd;
+        let pointer = { x: canvas.width / 2, y: canvas.height / 2, down: false, active: false };
+
+        function updatePointerCoords(e) {
+          const rect = canvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          pointer.x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+          pointer.y = ((e.clientY - rect.top) / rect.height) * canvas.height;
+          pointer.active = true;
+        }
+
+        function onPointerMove(e) { updatePointerCoords(e); }
+        function onPointerDown(e) {
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          updatePointerCoords(e);
+          pointer.down = true;
+        }
+        function onPointerUp() { pointer.down = false; }
 
         function reset() {
-          player = { x: 450, y: 281, r: 17, vx: 0, vy: 0, dashCd: 0, dashTime: 0, invuln: 0 };
+          player = { x: 450, y: 281, r: 34, vx: 0, vy: 0, dashCd: 0, dashTime: 0, invuln: 0, aimAngle: 0 };
           enemies = []; picks = [];
           wave = 1; kills = 0; hp = 100; shootCd = 0; waveTimer = 0; spawnCd = 0.4;
+          pointer.down = false;
           hudPrimaryLabel.textContent = 'Éliminations';
           hudSecondaryLabel.textContent = 'Record';
           hudPrimaryVal.textContent = '0';
@@ -1095,14 +1109,28 @@
           setTimeout(() => keys.delete(k), 140);
         }
 
+        function fireProjectile(angle, speed = 640, freq = 880) {
+          picks.push({
+            x: player.x + Math.cos(angle) * 28,
+            y: player.y + Math.sin(angle) * 28,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1.15
+          });
+          SFX_SLOTS.blip(freq);
+        }
+
         return {
           id: 'survivor',
           title: 'Barathympe Survivor',
-          tag: 'Arène · Vagues',
-          desc: 'Déplace la tête de Raymond, tire automatiquement sur la cible proche et dash (Espace) pour survivre.',
-          controls: 'ZQSD / Flèches + Espace (Dash)',
+          tag: 'Arène · Souris',
+          desc: 'Déplace Raymond, vise et tire avec le clic gauche (maintenu ou répété). Tir auto de secours si la souris est relâchée.',
+          controls: 'ZQSD / Flèches · Clic/Maintien Souris · Espace (Dash)',
           init() {
             reset();
+            canvas.addEventListener('pointermove', onPointerMove);
+            canvas.addEventListener('pointerdown', onPointerDown);
+            window.addEventListener('pointerup', onPointerUp);
             touchPad.innerHTML = `
               <div class="dpad">
                 <button type="button" class="btn up" data-k="z">▲</button>
@@ -1131,8 +1159,12 @@
             player.dashCd = Math.max(0, player.dashCd - dt);
             player.invuln = Math.max(0, player.invuln - dt);
 
-            player.x = Math.max(24, Math.min(canvas.width - 24, player.x + player.vx * dt));
-            player.y = Math.max(24, Math.min(canvas.height - 24, player.y + player.vy * dt));
+            player.x = Math.max(48, Math.min(canvas.width - 48, player.x + player.vx * dt));
+            player.y = Math.max(48, Math.min(canvas.height - 48, player.y + player.vy * dt));
+
+            if (pointer.active) {
+              player.aimAngle = Math.atan2(pointer.y - player.y, pointer.x - player.x);
+            }
 
             spawnCd -= dt;
             if (spawnCd <= 0) {
@@ -1144,16 +1176,21 @@
             }
 
             shootCd -= dt;
-            if (shootCd <= 0 && enemies.length) {
-              shootCd = 0.24;
+            if (pointer.down) {
+              if (shootCd <= 0) {
+                shootCd = 0.14;
+                fireProjectile(player.aimAngle, 720, 960);
+              }
+            } else if (shootCd <= 0 && enemies.length) {
+              shootCd = 0.28;
               let nearest = enemies[0], bestD = Infinity;
               for (const e of enemies) {
                 const d = Math.hypot(e.x - player.x, e.y - player.y);
                 if (d < bestD) { bestD = d; nearest = e; }
               }
               const ang = Math.atan2(nearest.y - player.y, nearest.x - player.x);
-              picks.push({ x: player.x, y: player.y, vx: Math.cos(ang) * 560, vy: Math.sin(ang) * 560, life: 1.1 });
-              SFX_SLOTS.blip(880);
+              if (!pointer.active) player.aimAngle = ang;
+              fireProjectile(ang, 560, 820);
             }
 
             for (let i = picks.length - 1; i >= 0; i--) {
@@ -1202,12 +1239,22 @@
             for (let y = 0; y < canvas.height; y += 45) { c.beginPath(); c.moveTo(0, y); c.lineTo(canvas.width, y); c.stroke(); }
 
             c.fillStyle = '#F2B01E';
-            for (const p of picks) { c.beginPath(); c.arc(p.x, p.y, 5, 0, Math.PI * 2); c.fill(); }
+            for (const p of picks) { c.beginPath(); c.arc(p.x, p.y, 6, 0, Math.PI * 2); c.fill(); }
 
             c.fillStyle = '#FF5C77';
             for (const e of enemies) { c.beginPath(); c.arc(e.x, e.y, e.r, 0, Math.PI * 2); c.fill(); }
 
-            drawRaymondSprite(c, player.x, player.y, 38, player.invuln > 0 ? 0.35 : 0);
+            drawRaymondSprite(c, player.x, player.y, 38, player.invuln > 0 ? 0.35 : 0, SPRITE_SCALE);
+
+            if (pointer.active) {
+              c.save();
+              c.strokeStyle = pointer.down ? '#FF5C77' : '#8CE0B5';
+              c.lineWidth = 2;
+              c.beginPath();
+              c.arc(pointer.x, pointer.y, pointer.down ? 10 : 14, 0, Math.PI * 2);
+              c.stroke();
+              c.restore();
+            }
 
             c.fillStyle = 'rgba(35,16,58,0.85)';
             c.fillRect(18, 16, 220, 14);
@@ -1215,9 +1262,13 @@
             c.fillRect(18, 16, 220 * Math.max(0, hp / 100), 14);
             c.fillStyle = '#F5F2EB';
             c.font = '700 12px Montserrat, sans-serif';
-            c.fillText(`VAGUE ${wave} · DASH ${player.dashCd <= 0 ? 'PRÊT' : player.dashCd.toFixed(1) + 's'}`, 18, 46);
+            c.fillText(`VAGUE ${wave} · SOURIS ${pointer.down ? 'TIR' : 'VISÉE'} · DASH ${player.dashCd <= 0 ? 'PRÊT' : player.dashCd.toFixed(1) + 's'}`, 18, 46);
           },
           cleanup() {
+            pointer.down = false;
+            canvas.removeEventListener('pointermove', onPointerMove);
+            canvas.removeEventListener('pointerdown', onPointerDown);
+            window.removeEventListener('pointerup', onPointerUp);
             touchPad.classList.remove('visible');
             touchPad.removeEventListener('click', handleTouch);
           }
@@ -1325,7 +1376,7 @@
             c.rotate(car.angle);
             c.fillStyle = '#8CE0B5';
             c.fillRect(-18, -10, 36, 20);
-            drawRaymondSprite(c, 8, 0, 22, 0);
+            drawRaymondSprite(c, 8, 0, 22, 0, SPRITE_SCALE);
             c.restore();
 
             const red = rpm > 6800;
@@ -1432,7 +1483,7 @@
             if (active) {
               c.fillStyle = active.color;
               c.fillRect(active.x, active.y, active.w, active.h);
-              drawRaymondSprite(c, active.x + active.w / 2, active.y + active.h / 2, 26, 0);
+              drawRaymondSprite(c, active.x + active.w / 2, active.y + active.h / 2, 26, 0, SPRITE_SCALE);
             }
             c.restore();
             if (combo > 1) {
@@ -1535,7 +1586,7 @@
           draw(c) {
             c.fillStyle = '#140822';
             c.fillRect(0, 0, canvas.width, canvas.height);
-            drawRaymondSprite(c, 815, 72, 66, Math.sin(survivedSec * 4) * 0.08);
+            drawRaymondSprite(c, 740, 120, 66, Math.sin(survivedSec * 4) * 0.08, SPRITE_SCALE);
 
             const bars = [
               { label: 'ÉNERGIE', val: energy, color: '#8CE0B5', y: 120 },
