@@ -70,4 +70,34 @@
   <url><loc>https://sacreraymond.site/chansons/c-est-pas-beau-d-etre-raciste/bonus-las-lamentaciones/</loc></url>
   <url><loc>https://sacreraymond.site/chansons/c-est-pas-beau-d-etre-raciste/bonus-el-crocodilo/</loc></url>
   <url><loc>https://sacreraymond.site/chansons/c-est-pas-beau-d-etre-raciste/bonus/</loc></url>
+  <url>
+    <loc>https://sacreraymond.site/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://sacreraymond.site/pages/bio.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sacreraymond.site/pages/paroles-index.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://sacreraymond.site/pages/archives.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://sacreraymond.site/pages/mentions-legales.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
 </urlset>
